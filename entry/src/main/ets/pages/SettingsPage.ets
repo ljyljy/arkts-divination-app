@@ -182,9 +182,12 @@ export struct SettingsPage {
       const documentPicker = new picker.DocumentViewPicker();
       const uris = await documentPicker.save(documentSaveOptions);
       if (uris && uris.length > 0) {
-        const file = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE);
-        fileIo.writeSync(file.fd, data);
-        fileIo.closeSync(file);
+        const file: fileIo.File = await fileIo.open(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.CREATE);
+        try {
+          await fileIo.write(file.fd, data);
+        } finally {
+          await fileIo.close(file);
+        }
         promptAction.showToast({ message: '数据已导出到文件' });
       } else {
         promptAction.showToast({ message: '已取消导出' });
